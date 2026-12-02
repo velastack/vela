@@ -15,7 +15,9 @@ vi.mock('@clack/prompts', async (importOriginal) => {
 	return { ...actual, ...prompts };
 });
 
-const { collectEmailAnswers, nextSteps } = await import('./email.ts');
+const { codeNextSteps, collectEmailAnswers, nextSteps, planEnableEmail } =
+	await import('./email.ts');
+const { removesCode } = await import('../disable/email.ts');
 const {
 	buildEmailSettings,
 	describeEmailSettings,
@@ -373,5 +375,63 @@ describe('writing to a target', () => {
 		expect(removed.sort()).toEqual(Object.keys(settings.values).sort());
 		expect(parseEnv(files[layer.secret]!)).toEqual({});
 		expect(parseEnv(files[layer.public]!)).toEqual({});
+	});
+});
+
+describe('what a run does', () => {
+	const fresh = { target: 'local', hasCode: false, interactive: false };
+
+	test('the first local run writes the code, and leaves the settings for later', () => {
+		expect(planEnableEmail({ ...fresh, flags: {} })).toEqual({ code: true, environment: 'skip' });
+	});
+
+	test('on a terminal it asks whether to set a mail server', () => {
+		expect(planEnableEmail({ ...fresh, flags: {}, interactive: true })).toEqual({
+			code: true,
+			environment: 'ask'
+		});
+	});
+
+	test('a flag about the mail server is an answer: code and settings', () => {
+		for (const flags of [{ provider: 'resend' }, { from: 'a@b.co' }, { tls: false }]) {
+			expect(planEnableEmail({ ...fresh, flags, interactive: true })).toEqual({
+				code: true,
+				environment: 'write'
+			});
+		}
+	});
+
+	test('a project that has the code gets the settings only', () => {
+		expect(planEnableEmail({ ...fresh, flags: {}, hasCode: true })).toEqual({
+			code: false,
+			environment: 'write'
+		});
+	});
+
+	test('a deployed target gets the settings only', () => {
+		expect(planEnableEmail({ ...fresh, flags: {}, target: 'production' })).toEqual({
+			code: false,
+			environment: 'write'
+		});
+	});
+
+	test('--no-code writes the settings only', () => {
+		expect(planEnableEmail({ ...fresh, flags: { code: false } })).toEqual({
+			code: false,
+			environment: 'write'
+		});
+	});
+
+	test('the next steps say nothing is sent yet only when that is true', () => {
+		expect(codeNextSteps(false).join('\n')).toContain('Nothing is sent until');
+		expect(codeNextSteps(true).join('\n')).not.toContain('Nothing is sent until');
+		expect(codeNextSteps(true).join('\n')).toContain('vela generate mailer');
+	});
+
+	test('disable removes the code from a project that has it, and never on a target', () => {
+		expect(removesCode({ target: 'local', hasCode: true })).toBe(true);
+		expect(removesCode({ target: 'local', hasCode: false })).toBe(false);
+		expect(removesCode({ target: 'local', hasCode: true, code: false })).toBe(false);
+		expect(removesCode({ target: 'production', hasCode: true })).toBe(false);
 	});
 });

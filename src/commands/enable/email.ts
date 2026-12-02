@@ -97,7 +97,7 @@ export const email = addEnvTargetOptions(
 		.description(
 			'add outgoing email: the first run writes the code (mailers, templates, previews, tests); every run can write the PB_SMTP_* settings, to .env or to a deployed target with -t'
 		)
-		.option('--no-code', 'write the settings only, and leave the project\'s files alone')
+		.option('--no-code', "write the settings only, and leave the project's files alone")
 		.option(
 			'--provider <id>',
 			`email provider: ${EMAIL_PROVIDER_IDS.join(', ')} — prompted for on a terminal, otherwise smtp`

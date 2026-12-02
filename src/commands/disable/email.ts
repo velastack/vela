@@ -37,7 +37,7 @@ export const email = addEnvTargetOptions(
 		.description(
 			'remove outgoing email: the code (mailers, templates, previews, tests) and the PB_SMTP_* settings in .env; with -t, the settings of a deployed target only'
 		)
-		.option('--no-code', 'remove the settings only, and leave the project\'s files alone')
+		.option('--no-code', "remove the settings only, and leave the project's files alone")
 		.option('-y, --yes', 'skip confirmation prompt')
 		.configureHelp(helpConfig)
 ).action((raw: { yes?: boolean; target?: string; code?: boolean }) =>

@@ -38,7 +38,8 @@ Off a terminal nothing is created on velastack.dev unless `--link new` or `--lin
 ```sh
 vela enable auth                                     # sign-in, sessions, OAuth scaffold
 vela enable whatsapp                                 # sign in with a code on WhatsApp, next to email
-vela enable email                                    # SMTP for verification and reset emails, by provider
+vela enable email                                    # mailers, templates, previews, and SMTP by provider
+vela generate mailer welcome                         # an email the app sends, with its template and test
 vela generate scaffold post title:text body:editor   # model, forms, list and detail pages
 vela migrate up                                      # schema, versioned and in git
 vela ui add button card dialog                       # shadcn-svelte components, into your project
@@ -152,18 +153,28 @@ config file.
 
 ### Email
 
-`vela enable email` fills in the SMTP variables for a provider (`resend`,
+`vela enable email` does two things. The first run in a project writes the code:
+what a mailer is, templates with a layout and a button, a preview page at
+`/dev/mail`, a test helper, and, with auth, PocketBase's five auth emails as
+templates of the app. `vela generate mailer <name>` then adds an email. Until a
+mail server is set nothing is sent: each email is printed by `vela dev` and kept
+in `data/mail`.
+
+Every run can also fill in the SMTP variables for a provider (`resend`,
 `postmark`, `sendgrid`, `mailgun`, `ses`, or `smtp` for anything else), asking
 only for the key and the sender:
 
 ```sh
-vela enable email --provider resend --from hello@example.com   # into .env
-vela enable email -t production                                # into a target, and restarts it
+vela enable email                                              # the code; asks whether to set a mail server
+vela enable email --provider resend --from hello@example.com   # the code, and the settings into .env
+vela enable email -t production                                # the settings into a target, and restarts it
+vela enable email --no-code --provider resend --from hello@example.com   # the settings only
 ```
 
 A provider's API key is the SMTP password, so it is stored once, as
 `PB_SMTP_PASSWORD`. Values in `.env` are not deployed: run the command once per
-target. `vela disable email` removes the variables again.
+target. `vela disable email` removes the code and the variables from the
+project; with `-t`, or with `--no-code`, the variables only.
 
 ## App users
 

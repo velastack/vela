@@ -87,8 +87,9 @@ const NO_BACKEND_COMMMANDS = new Set([
 	// its `requires` says, so a static project is refused there instead.
 	'enable ecommerce',
 	'disable ecommerce',
-	// Writes PB_SMTP_* to `.env` or to a target's environment; the database is
-	// never opened, and the command says so itself when there is no backend.
+	// With -t these only write PB_SMTP_* to a target's environment, from
+	// anywhere. In a project they also run a pattern, and `enable email` says so
+	// itself when there is no backend.
 	'enable email',
 	'disable email',
 	// Writes a GitHub Actions workflow and reads `.vela/project.json`.
