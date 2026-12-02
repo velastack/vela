@@ -17,9 +17,9 @@ export const teams = new Command('teams')
 					{
 						summary: 'Enabled teams.',
 						nextSteps: [
-							'Run `vela dev` and visit /account/teams to create a team and invite members.',
+							'Run `vela dev` and visit /teams to create a team and invite members.',
 							'Scope your queries by `team_id` when reading or writing tenant data.',
-							'Customize the team settings pages in src/routes/(app)/account/teams/.'
+							'Customize the team settings pages in src/routes/(app)/teams/.'
 						],
 						task: {
 							title: 'Enabling teams',
