@@ -6,6 +6,7 @@ import { resource } from './generate/resource.ts';
 import { scaffold } from './generate/scaffold.ts';
 import { migration } from './generate/migration.ts';
 import { workflow } from './generate/workflow.ts';
+import { mailer } from './generate/mailer.ts';
 import { shop } from './generate/shop.ts';
 import { withFieldSyntaxHelp } from '../lib/field-syntax.ts';
 
@@ -23,4 +24,5 @@ export const generate = new Command('generate')
 	.addCommand(scaffold)
 	.addCommand(shop)
 	.addCommand(migration)
-	.addCommand(workflow);
+	.addCommand(workflow)
+	.addCommand(mailer);

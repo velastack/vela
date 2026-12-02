@@ -23,7 +23,8 @@ const ENABLE_COMMAND: Partial<Record<keyof Features, string>> = {
 	contentNegotiation: 'vela enable content-negotiation',
 	cms: 'vela enable cms',
 	workflows: 'vela enable workflows',
-	ecommerce: 'vela enable ecommerce'
+	ecommerce: 'vela enable ecommerce',
+	email: 'vela enable email'
 };
 
 /** The command that turns a feature off, for a blocked disable to point at. */
@@ -40,7 +41,8 @@ const DISABLE_COMMAND: Partial<Record<FeatureFlag, string>> = {
 	cms: 'vela disable cms',
 	ecommerce: 'vela disable ecommerce',
 	subscriptions: 'vela disable subscriptions',
-	orders: 'vela disable orders'
+	orders: 'vela disable orders',
+	email: 'vela disable email'
 };
 
 const FEATURE_NAME: Partial<Record<keyof Features, string>> = {
@@ -48,7 +50,8 @@ const FEATURE_NAME: Partial<Record<keyof Features, string>> = {
 	api: 'the API',
 	contentNegotiation: 'content negotiation',
 	i18n: 'i18n',
-	workflows: 'the workflow runtime'
+	workflows: 'the workflow runtime',
+	email: 'email'
 };
 
 /** `Stripe` for `stripe` payments, from the capability's own pattern. */
