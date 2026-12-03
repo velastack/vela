@@ -52,7 +52,7 @@
 		"@velastack/schema-ui": "^0.3.1",
 		"annotate-json-schema": "^0.1.2",
 		"commander": "^15.0.0",
-		"cross-spawn": "^7.0.6",
+		"cross-spawn": "^8.0.0",
 		"dedent": "^1.7.2",
 		"devalue": "^6.0.3",
 		"dotenv": "^18.0.1",
