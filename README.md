@@ -156,9 +156,10 @@ config file.
 `vela enable email` does two things. The first run in a project writes the code:
 what a mailer is, templates with a layout and a button, a preview page at
 `/dev/mail`, a test helper, and, with auth, PocketBase's five auth emails as
-templates of the app. `vela generate mailer <name>` then adds an email. Until a
-mail server is set nothing is sent: each email is printed by `vela dev` and kept
-in `data/mail`.
+templates of the app. With teams, in either order, an invitation is emailed to
+its address, with a link that lets a new account join. `vela generate mailer
+<name>` then adds an email. Until a mail server is set nothing is sent: each
+email is printed by `vela dev` and kept in `data/mail`.
 
 Every run can also fill in the SMTP variables for a provider (`resend`,
 `postmark`, `sendgrid`, `mailgun`, `ses`, or `smtp` for anything else), asking

@@ -26,6 +26,13 @@ export function removesCode(input: { target: string; hasCode: boolean; code?: bo
 	return input.target === 'local' && input.hasCode && input.code !== false;
 }
 
+/** What a project with teams has, as the patterns see it. */
+const TEAM_PAGES = 'src/routes/(app)/teams';
+
+/** Added to the confirmation in a project with teams. */
+const TEAMS_CONFIRMATION =
+	' Team invitations go back to being accepted by signing in: the invite email, the link in it and the resend button are removed, and the team pages are rewritten.';
+
 /**
  * The reverse of `vela enable email`: the code goes through the
  * `disable-email` pattern, and the variables are unset here. `.env.example`
@@ -49,6 +56,7 @@ export const email = addEnvTargetOptions(
 			hasCode: root !== null && fs.existsSync(path.join(root, EMAIL_WIRING)),
 			code: raw.code
 		});
+		const teams = code && root !== null && fs.existsSync(path.join(root, TEAM_PAGES));
 
 		if (!raw.yes) {
 			if (!isInteractive()) {
@@ -58,7 +66,7 @@ export const email = addEnvTargetOptions(
 			}
 			const ok = await p.confirm({
 				message: code
-					? `Disable email? Deletes every mailer and template (src/lib/mailers, src/lib/emails), the mail code, its previews and tests, and removes ${EMAIL_ENV_KEYS.join(', ')} from .env. PocketBase goes back to its own auth emails, and stops sending through SMTP.`
+					? `Disable email? Deletes every mailer and template (src/lib/mailers, src/lib/emails), the mail code, its previews and tests, and removes ${EMAIL_ENV_KEYS.join(', ')} from .env. PocketBase goes back to its own auth emails, and stops sending through SMTP.${teams ? TEAMS_CONFIRMATION : ''}`
 					: `Remove ${EMAIL_ENV_KEYS.join(', ')} from ${target}? PocketBase stops sending email through SMTP.`,
 				initialValue: false
 			});
