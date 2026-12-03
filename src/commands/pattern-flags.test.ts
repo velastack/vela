@@ -9,6 +9,7 @@ vi.mock('../lib/pattern-runner.ts', () => ({
 // backend gate) run: these only check which pattern each flag selects.
 const { auth } = await import('./enable/auth.ts');
 const { workflow } = await import('./generate/workflow.ts');
+const { mailer } = await import('./generate/mailer.ts');
 const { resource } = await import('./generate/resource.ts');
 const { migration } = await import('./generate/migration.ts');
 const { scaffold } = await import('./generate/scaffold.ts');
@@ -37,6 +38,12 @@ describe('pattern flags', () => {
 		await workflow.parseAsync(['nightly', '--cron', '0 3 * * *'], { from: 'user' });
 		expect(runPattern.mock.calls[0][0]).toBe('generate-workflow');
 		expect(runPattern.mock.calls[0][1]).toEqual(['nightly', '--cron', '0 3 * * *']);
+	});
+
+	test('generate mailer runs generate-mailer with the name', async () => {
+		await mailer.parseAsync(['order-receipt'], { from: 'user' });
+		expect(runPattern.mock.calls[0][0]).toBe('generate-mailer');
+		expect(runPattern.mock.calls[0][1]).toEqual(['order-receipt']);
 	});
 
 	test('generate resource promises no pages and points at scaffold', async () => {

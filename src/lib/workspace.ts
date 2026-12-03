@@ -32,6 +32,8 @@ export interface Features {
 	subscriptions: boolean;
 	/** Orders recorded from Stripe Checkout (`vela enable orders`), by their webhook handlers. */
 	orders: boolean;
+	/** Outgoing email as code (`src/lib/server/mail.ts`, from `vela enable email`). */
+	email: boolean;
 	/** The component kit generators can assume; `plain` means native elements. */
 	ui: Ui;
 }
@@ -199,6 +201,9 @@ export function detectUi(root: string): Ui {
 	return shadcn ? 'shadcn' : 'plain';
 }
 
+/** The file `vela enable email` writes first, and the one the feature is detected by. */
+export const EMAIL_WIRING = 'src/lib/server/mail.ts';
+
 function detectFeatures(root: string, { isAppMode }: { isAppMode: boolean }): WorkspaceFeatures {
 	const has = (rel: string) => fs.existsSync(path.join(root, rel));
 	const pkg = readPackageJson(path.join(root, 'package.json'));
@@ -223,6 +228,7 @@ function detectFeatures(root: string, { isAppMode }: { isAppMode: boolean }): Wo
 		notifications: has('src/lib/server/notifications.ts'),
 		subscriptions: has('src/lib/workflows/sync-stripe-subscriptions.ts'),
 		orders: has('src/routes/webhooks/stripe/handlers/checkout'),
+		email: has(EMAIL_WIRING),
 		ui: detectUi(root)
 	};
 }

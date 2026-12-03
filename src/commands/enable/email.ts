@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import process from 'node:process';
 import { Command } from 'commander';
 import * as p from '@clack/prompts';
@@ -7,7 +9,8 @@ import { runCommand } from '../../lib/run.ts';
 import { addEnvTargetOptions, applyChange, withEnvScope } from '../../lib/env-command.ts';
 import { applyLocalEnvChange } from '../../lib/local-env.ts';
 import { isInteractive } from '../../lib/providers.ts';
-import { findWorkspaceRoot, hasBackend } from '../../lib/workspace.ts';
+import { EMAIL_WIRING, findWorkspaceRoot, hasBackend } from '../../lib/workspace.ts';
+import { runPattern } from '../../lib/pattern-runner.ts';
 import { missingBackendMessage } from '../../lib/backend-gate.ts';
 import { reportResult } from '../../lib/result-report.ts';
 import {
@@ -35,18 +38,66 @@ export interface EnableEmailFlags {
 	from?: string;
 	fromName?: string;
 	target?: string;
+	/** `--no-code`: leave the project's files alone and write the environment only. */
+	code?: boolean;
+}
+
+/** The flags that are answers about the mail server, as opposed to where to write. */
+const SETTINGS_FLAGS = [
+	'provider',
+	'region',
+	'host',
+	'port',
+	'tls',
+	'username',
+	'password',
+	'apiKey',
+	'passwordStdin',
+	'from',
+	'fromName'
+] as const satisfies readonly (keyof EnableEmailFlags)[];
+
+export interface EmailPlan {
+	/** Run the `enable-email` pattern, which writes the code. */
+	code: boolean;
+	/** The mail server's settings: written, asked about first, or left for a later run. */
+	environment: 'write' | 'ask' | 'skip';
 }
 
 /**
- * CLI-only: this writes environment values and changes no file of the app's,
- * so it is not a `@velastack/patterns` pattern and does not go through
- * `runPattern`.
+ * What one run of `vela enable email` does.
+ *
+ * The first local run in a project writes the code (the `enable-email`
+ * pattern). The settings follow when the run names any, or a terminal is
+ * there to ask whether to; a project works without them, keeping each email
+ * in a file instead of sending it. Every other run is about the settings
+ * only: a project that has the code, a deployed target (`-t`), or `--no-code`.
+ */
+export function planEnableEmail(input: {
+	flags: EnableEmailFlags;
+	target: string;
+	hasCode: boolean;
+	interactive: boolean;
+}): EmailPlan {
+	const { flags, target, hasCode, interactive } = input;
+	if (target !== 'local' || flags.code === false || hasCode) {
+		return { code: false, environment: 'write' };
+	}
+	const named = SETTINGS_FLAGS.some((flag) => flags[flag] !== undefined);
+	return { code: true, environment: named ? 'write' : interactive ? 'ask' : 'skip' };
+}
+
+/**
+ * Two things under one name. The code is a `@velastack/patterns` pattern
+ * (`enable-email`), run once per project. The settings are environment
+ * values, which no pattern writes: they differ per target and hold a secret.
  */
 export const email = addEnvTargetOptions(
 	new Command('email')
 		.description(
-			'set up outgoing email: writes the PB_SMTP_* settings PocketBase reads, to .env or to a deployed target with -t'
+			'add outgoing email: the first run writes the code (mailers, templates, previews, tests); every run can write the PB_SMTP_* settings, to .env or to a deployed target with -t'
 		)
+		.option('--no-code', "write the settings only, and leave the project's files alone")
 		.option(
 			'--provider <id>',
 			`email provider: ${EMAIL_PROVIDER_IDS.join(', ')} — prompted for on a terminal, otherwise smtp`
@@ -74,11 +125,51 @@ export const email = addEnvTargetOptions(
 		const root = findWorkspaceRoot();
 		if (root && !hasBackend(root)) throw new Error(missingBackendMessage('vela enable email'));
 
-		// Everything is asked before a server is opened: a shared layer visits
-		// every server the app is on, and none of them should wait on a prompt.
-		const answers = await collectEmailAnswers(raw);
-		const settings = buildEmailSettings(answers);
 		const target = raw.target?.trim() || 'local';
+		const plan = planEnableEmail({
+			flags: raw,
+			target,
+			hasCode: root !== null && fs.existsSync(path.join(root, EMAIL_WIRING)),
+			interactive: isInteractive()
+		});
+
+		// Everything is asked before anything is written or a server is opened:
+		// a shared layer visits every server the app is on, and none of them
+		// should wait on a prompt.
+		let environment = plan.environment;
+		if (environment === 'ask') {
+			environment = cancelled(
+				await p.confirm({
+					message:
+						'Set up the mail server (SMTP) now? Without one nothing is sent: each email is printed by `vela dev` and kept in data/mail.',
+					initialValue: true
+				})
+			)
+				? 'write'
+				: 'skip';
+		}
+		const settings =
+			environment === 'write' ? buildEmailSettings(await collectEmailAnswers(raw)) : null;
+
+		if (plan.code) {
+			await runPattern(
+				'enable-email',
+				[],
+				// The pattern's own note about nothing being sent yet is not true
+				// of a run that goes on to write the settings.
+				{ configured: settings !== null },
+				{
+					summary: 'Enabled email.',
+					nextSteps: codeNextSteps(settings !== null),
+					task: {
+						title: 'Enabling email',
+						success: 'Enabled email',
+						error: 'Failed to enable email'
+					}
+				}
+			);
+		}
+		if (!settings) return;
 
 		await withEnvScope(
 			{ ...raw, target },
@@ -119,6 +210,20 @@ function report(settings: EmailSettings, where: string, files: string[] = []): v
 		filesModified: files,
 		sections: [{ label: 'Environment', items: describeEmailSettings(settings) }]
 	});
+}
+
+/** After the code is written: where things are, and what is still to do. */
+export function codeNextSteps(configured: boolean): string[] {
+	return [
+		'Run `vela generate mailer <name>` to add an email: a mailer in src/lib/mailers, its template in src/lib/emails, and a test.',
+		'Open /dev/mail while `vela dev` runs to see every email as it will arrive.',
+		'Read src/lib/mailers/README.md for sending, testing and changing how email looks.',
+		...(configured
+			? []
+			: [
+					'Nothing is sent until a mail server is set: run `vela enable email` again for that, and `vela enable email -t production` for a deployed target.'
+				])
+	];
 }
 
 export function nextSteps(settings: EmailSettings, target: string): string[] {
