@@ -36,6 +36,17 @@ jobs:
 
       - run: npm ci
 
+      # One pinned ShellCheck, from the cache, instead of whichever release the
+      # npm wrapper would download in each job: see scripts/setup-shellcheck.sh.
+      - name: Cache ShellCheck
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/vela-shellcheck
+          key: shellcheck-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/setup-shellcheck.sh') }}
+
+      - name: Set up ShellCheck
+        run: bash scripts/setup-shellcheck.sh
+
       - name: Lint
         run: npm run lint
 
