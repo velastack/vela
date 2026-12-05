@@ -92,7 +92,12 @@ case "$ARCHIVE" in
 		CLEANUP_ARCHIVE=1
 		;;
 esac
-unzip -l "$ARCHIVE" 2>/dev/null | grep -qE '[[:space:]]data\.db$' \
+# The listing is captured once and matched from a string, never from a pipe:
+# under pipefail, a grep -q that matches and exits early can leave unzip to die
+# of SIGPIPE, and the pipeline would then report a failure for a name that is
+# there.
+ARCHIVE_LISTING=$(unzip -l "$ARCHIVE" 2>/dev/null || true)
+grep -qE '[[:space:]]data\.db$' <<<"$ARCHIVE_LISTING" \
 	|| die "$ARCHIVE has no data.db - it is not a PocketBase backup"
 
 # The credentials have to exist before anything moves: without them the restored
@@ -108,7 +113,7 @@ SU_PASSWORD=$(env_file_get "$ETC/env" POCKETBASE_SUPERUSER_PASSWORD || true)
 # be carried across because the archive was taken while S3 was on.
 ARCHIVE_KB=$(unzip -Zt "$ARCHIVE" | awk 'NR == 1 {print int($3 / 1024) + 1}')
 NEEDED_KB=$((ARCHIVE_KB + ARCHIVE_KB / 10))
-if ! unzip -l "$ARCHIVE" 2>/dev/null | grep -qE '[[:space:]]storage/'; then
+if ! grep -qE '[[:space:]]storage/' <<<"$ARCHIVE_LISTING"; then
 	NEEDED_KB=$((NEEDED_KB + $(du -sk "$PB_DATA/storage" 2>/dev/null | cut -f1 || echo 0)))
 fi
 AVAILABLE_KB=$(df -Pk "$APP" | awk 'NR == 2 {print $4}')
