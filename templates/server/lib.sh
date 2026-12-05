@@ -220,7 +220,10 @@ release_ports() {
 port_in_use() {
 	local port=$1
 	if command -v ss >/dev/null 2>&1; then
-		ss -ltn "sport = :$port" 2>/dev/null | tail -n +2 | grep -q . && return 0
+		# Not `| grep -q .`: the callers run under pipefail, where a grep that
+		# exits on its first line can fail the pipeline through SIGPIPE and
+		# report a taken port as free.
+		[ -n "$(ss -ltn "sport = :$port" 2>/dev/null | tail -n +2)" ] && return 0
 	fi
 	return 1
 }
