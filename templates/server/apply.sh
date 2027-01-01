@@ -21,13 +21,13 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 require_provisioned
 [ "$(id -u)" -eq 0 ] || die "apply must run as root"
 
-# A vela project needs Node 22.22 (its `engines` floor, with engine-strict). A
+# A vela project needs Node 24.22 (its `engines` floor, with engine-strict). A
 # server provisioned earlier can be older, and a release on it fails at
 # `npm ci`, or as a crash loop the health check reports as "did not become
 # healthy". Refused here instead, before anything is touched; `vela provision`
 # upgrades Node in place.
-node_at_least 22 22 \
-	|| die "this server runs Node $(node -v 2>/dev/null || echo '(none)'), and vela apps need 22.22 or later - run 'vela provision' to upgrade it"
+node_at_least 24 22 \
+	|| die "this server runs Node $(node -v 2>/dev/null || echo '(none)'), and vela apps need 24.22 or later - run 'vela provision' to upgrade it"
 
 INSTANCE=${1:-}; shift || true
 RELEASE=${1:-}; shift || true

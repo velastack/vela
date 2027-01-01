@@ -82,11 +82,10 @@ import pkg from '../../package.json' with { type: 'json' };
  */
 
 /**
- * The Node a vela project needs. SvelteKit 3 itself starts at 22.17; the
- * workflow engine (openworkflow 0.11) needs 22.22, and projects set
- * `engine-strict`.
+ * The Node a vela project needs: the floor `@velastack/patterns` lists. Node
+ * 22 is no longer supported, and projects set `engine-strict`.
  */
-export const NODE_FLOOR = '22.22.0';
+export const NODE_FLOOR = '24.22.0';
 
 /**
  * sv 1.0's selectable sveltekit-3 tasks, in the order it runs them (pinned by
@@ -283,7 +282,7 @@ export async function runKit3Migration(
 		'@sveltejs/adapter-node'
 	)
 		? [
-				'Servers need Node 22.22 or later: run `vela provision` on each before the first SvelteKit 3 deploy.'
+				'Servers need Node 24.22 or later: run `vela provision` on each before the first SvelteKit 3 deploy.'
 			]
 		: [];
 	writeFollowUps(root, followUps, genericFollowUps);
@@ -760,7 +759,7 @@ const FLOORS: Array<[string, string]> = [
 	['@velastack/patterns', pkg.dependencies['@velastack/patterns']]
 ];
 
-const ENGINES_FLOOR = '>=22.22';
+const ENGINES_FLOOR = '>=24.22';
 
 function packageFixup(root: string, cliVersion: string): Fixup {
 	const f = fixup('package.json');

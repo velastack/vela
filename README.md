@@ -273,7 +273,7 @@ Generated files are yours to edit — no framework wrapping your app, no magic y
 
 ## Requirements
 
-Node 22.22+ and SvelteKit 3. That's it.
+Node 24.22+ and SvelteKit 3. That's it.
 
 ## Docs
 

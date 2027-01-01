@@ -23,7 +23,7 @@ const watch = process.argv.includes('--watch');
 const shared: BuildOptions = {
 	bundle: true,
 	platform: 'node',
-	target: 'node22',
+	target: 'node24',
 	format: 'esm',
 	sourcemap: true,
 	external: [...nodeBuiltinIds, ...externalNames],

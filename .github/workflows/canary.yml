@@ -41,11 +41,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The floor a project's `engines` admits, and the current LTS. A
+        # The floor a project's `engines` admits, and the current release. A
         # dependency whose own `engines` starts above the floor fails the
         # install there (projects set engine-strict), and only the floor
         # shows it.
-        node-version: ['22.22', 24]
+        node-version: ['24.22', 26]
 
     steps:
       - uses: actions/checkout@v7
