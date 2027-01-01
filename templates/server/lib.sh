@@ -310,7 +310,7 @@ runtime_origin_lines() {
 }
 
 # Whether the server's Node is at least <major>.<minor>. A vela project needs
-# 22.22, which a server provisioned earlier may not have; `vela provision` upgrades it. No Node at all, or a version that
+# 24.22, which a server provisioned earlier may not have; `vela provision` upgrades it. No Node at all, or a version that
 # cannot be read, is not enough.
 #
 # usage: node_at_least <major> <minor>

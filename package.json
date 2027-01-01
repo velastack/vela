@@ -10,7 +10,7 @@
 	},
 	"homepage": "https://velastack.dev",
 	"engines": {
-		"node": ">=22.22"
+		"node": ">=24.22"
 	},
 	"bin": {
 		"vela": "dist/bin.js",

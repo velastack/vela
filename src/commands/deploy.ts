@@ -773,10 +773,10 @@ function isDirectory(target: string): boolean {
 
 /**
  * The oldest Node a release can run on: a vela project's `engines` floor
- * (22.22, with `engine-strict`, so the server's `npm ci` refuses below it).
+ * (24.22, with `engine-strict`, so the server's `npm ci` refuses below it).
  * `apply.sh` refuses below it too, but only after the build and upload.
  */
-const SERVER_NODE_FLOOR = { major: 22, minor: 22 };
+const SERVER_NODE_FLOOR = { major: 24, minor: 22 };
 
 /** Whether a `node -v` string is at least `major.minor`. Unreadable is not. */
 export function nodeVersionAtLeast(version: string, major: number, minor: number): boolean {
@@ -790,7 +790,7 @@ export function nodeVersionAtLeast(version: string, major: number, minor: number
 /**
  * Refuse a server whose Node is too old to run the release.
  *
- * Servers provisioned before SvelteKit 3 have Node 20 or an early 22, which
+ * Servers provisioned earlier can have Node 20 or 22, which
  * `vela provision` upgrades in place. Asked over the connection that is already
  * open, so the answer comes before a build rather than after an upload.
  * Returns the server's `node -v`.
