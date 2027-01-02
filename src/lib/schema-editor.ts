@@ -15,11 +15,16 @@ import process from 'node:process';
 import { spawn } from 'node:child_process';
 import * as p from '@clack/prompts';
 import pc from 'picocolors';
-import PocketBase from 'pocketbase';
+import type PocketBase from 'pocketbase';
 import type { CollectionsClient, PocketBaseCollection } from '@velastack/schema';
 import { aiSchemaEdit, aiUnavailableReason } from './ai-client.ts';
 import { MIGRATIONS_DIR } from './constants.ts';
-import { authWithRetries, getPocketbaseMetadata, launchPocketbase } from './pocketbase.ts';
+import {
+	authWithRetries,
+	createPocketbaseClient,
+	getPocketbaseMetadata,
+	launchPocketbase
+} from './pocketbase.ts';
 import { startSchemaServer } from './schema-server.ts';
 import { onTerminate } from './terminate.ts';
 
@@ -85,7 +90,7 @@ export async function runSchemaEditor({ cwd, noOpen = false }: SchemaEditorOptio
 			password
 		});
 		stop = launched.stop;
-		const pb = new PocketBase(launched.url);
+		const pb = createPocketbaseClient(launched.url);
 		await authWithRetries(pb, email, password);
 
 		const aiReason = aiUnavailableReason(cwd);

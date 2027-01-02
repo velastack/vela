@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import PocketBase from 'pocketbase';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
+	createPocketbaseClient,
 	createSuperuser,
 	exposePocketbaseBinary,
 	pocketbaseBinaryPath,
@@ -92,5 +94,39 @@ describe('drainOutput', () => {
 		expect(code).toBe(0);
 		expect(output().length).toBeLessThanOrEqual(64 * 1024);
 		expect(output()).toContain('END');
+	});
+});
+
+describe('the client a command signs in with', () => {
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	/** A token the SDK takes for a fresh sign-in: unexpired, an hour to go. */
+	function token() {
+		const part = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
+		const exp = Math.floor(Date.now() / 1000) + 3600;
+		return `${part({ alg: 'HS256' })}.${part({ exp, type: 'auth', collectionId: 'pbc_3142635823' })}.signature`;
+	}
+
+	const record = {
+		id: 'superuser000001',
+		collectionId: 'pbc_3142635823',
+		collectionName: '_superusers'
+	};
+
+	test('leaves no timer behind after a sign-in, so the command can exit', () => {
+		vi.useFakeTimers();
+
+		// What the SDK does when left alone: the reason the function exists.
+		const plain = new PocketBase('http://localhost:8090');
+		plain.authStore.save(token(), record);
+		expect(vi.getTimerCount()).toBe(1);
+		vi.clearAllTimers();
+
+		const pb = createPocketbaseClient('http://localhost:8090');
+		pb.authStore.save(token(), record);
+		expect(pb.authStore.isValid).toBe(true);
+		expect(vi.getTimerCount()).toBe(0);
 	});
 });

@@ -1,9 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import PocketBase from 'pocketbase';
 import type { Plugin, ViteDevServer } from 'vite';
-import { authWithRetries, findFreePort, launchPocketbase } from './pocketbase.ts';
+import {
+	authWithRetries,
+	createPocketbaseClient,
+	findFreePort,
+	launchPocketbase
+} from './pocketbase.ts';
 import { DATA_DIR, MIGRATIONS_DIR } from './constants.ts';
 import { DataLoadError, loadFixtures, loadSeeds } from './data.ts';
 import { loadVite } from './vite.ts';
@@ -120,7 +124,7 @@ export async function startTestHarness(
 	Object.assign(process.env, env);
 	log('Created test database');
 
-	const pb = new PocketBase(pocketbaseUrl);
+	const pb = createPocketbaseClient(pocketbaseUrl);
 	try {
 		await authWithRetries(pb, email, password);
 	} catch (e) {

@@ -1,5 +1,5 @@
-import PocketBase from 'pocketbase';
-import { findFreePort, authWithRetries } from './pocketbase.ts';
+import type PocketBase from 'pocketbase';
+import { findFreePort, authWithRetries, createPocketbaseClient } from './pocketbase.ts';
 import { instanceHasBackend, readInstanceStates } from './remote.ts';
 import { readRemoteEnv } from './remote-env.ts';
 import type { SshSession } from './ssh.ts';
@@ -79,7 +79,7 @@ export async function withRemotePocketbase<T>(
 ): Promise<T> {
 	const db = await openRemoteDatabase(session, instance);
 	try {
-		const pb = new PocketBase(db.url);
+		const pb = createPocketbaseClient(db.url);
 		await authWithRetries(pb, db.email, db.password);
 		return await fn(pb);
 	} finally {

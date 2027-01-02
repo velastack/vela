@@ -198,6 +198,23 @@ export async function startPocketbaseServe(opts: StartPocketbaseServeOptions): P
 	throw lastErr instanceof Error ? lastErr : new Error('Failed to start PocketBase');
 }
 
+/**
+ * The client every command talks to PocketBase through.
+ *
+ * From 0.30 the SDK schedules an `authRefresh` for 6 seconds before the token
+ * expires, as soon as a sign-in succeeds. A pending timer keeps a Node process
+ * alive, so a command that signed in would print its last line and never exit:
+ * `vela sync` hung the `prepare` script of a new project that way. A command is
+ * done long before its token is, so nothing is lost by turning the refresh off.
+ *
+ * The long-running ones (`vela dev`, the schema editor) go without it too, as
+ * they did before 0.30. The SDK does not catch a failed refresh, so one that
+ * came while PocketBase was restarting would be an unhandled rejection.
+ */
+export function createPocketbaseClient(url: string): PocketBase {
+	return new PocketBase(url).autoAuthRefresh(false);
+}
+
 export async function authWithRetries(
 	pb: PocketBase,
 	email: string,
@@ -277,7 +294,7 @@ export async function withPocketbase(
 
 	const metadata = getPocketbaseMetadata(cwd);
 	if (metadata?.pocketbaseUrl) {
-		const pb = new PocketBase(metadata.pocketbaseUrl);
+		const pb = createPocketbaseClient(metadata.pocketbaseUrl);
 		await authWithRetries(pb, email, password);
 		await fn(pb);
 		return;
@@ -293,7 +310,7 @@ export async function withPocketbase(
 	});
 
 	try {
-		const pb = new PocketBase(url);
+		const pb = createPocketbaseClient(url);
 		await authWithRetries(pb, email, password);
 		await fn(pb);
 	} finally {

@@ -8,11 +8,11 @@ import { Command, InvalidArgumentError } from 'commander';
 import type { InlineConfig } from 'vite';
 import pc from 'picocolors';
 import { warnIfKit2 } from '../lib/kit-version.ts';
-import PocketBase from 'pocketbase';
+import type PocketBase from 'pocketbase';
 import { helpConfig } from '../lib/help.ts';
 import { onTerminate } from '../lib/terminate.ts';
 import { DATA_DIR, MIGRATIONS_DIR } from '../lib/constants.ts';
-import { firstFreePort, startPocketbaseServe } from '../lib/pocketbase.ts';
+import { createPocketbaseClient, firstFreePort, startPocketbaseServe } from '../lib/pocketbase.ts';
 import { createPocketbaseLogFilter } from '../lib/pocketbase-log-filter.ts';
 import { readSite, SITE_FILE } from '../lib/site.ts';
 import { findWorkspaceRoot, hasBackend, localDataDir } from '../lib/workspace.ts';
@@ -175,7 +175,7 @@ export const dev = new Command('dev')
 				})
 			);
 
-			const pb = new PocketBase(process.env.POCKETBASE_URL!);
+			const pb = createPocketbaseClient(process.env.POCKETBASE_URL!);
 			await pb
 				.collection('_superusers')
 				.authWithPassword(

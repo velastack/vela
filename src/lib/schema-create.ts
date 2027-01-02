@@ -6,7 +6,6 @@
  * files. The project is then exactly what the gallery page showed.
  */
 import path from 'node:path';
-import PocketBase from 'pocketbase';
 import {
 	apply,
 	diff,
@@ -19,7 +18,7 @@ import {
 } from '@velastack/schema';
 import { gallery, galleryBySlug, type GallerySchema } from '@velastack/schema/registry';
 import { DATA_DIR, MIGRATIONS_DIR } from './constants.ts';
-import { authWithRetries, startPocketbaseServe } from './pocketbase.ts';
+import { authWithRetries, createPocketbaseClient, startPocketbaseServe } from './pocketbase.ts';
 import { sdkClient } from './schema-editor.ts';
 import { listMigrations } from './schema-server.ts';
 
@@ -73,7 +72,7 @@ export async function applyGallerySchema(
 		stdio: 'ignore'
 	});
 	try {
-		const pb = new PocketBase(url);
+		const pb = createPocketbaseClient(url);
 		await authWithRetries(pb, credentials.email, credentials.password);
 		const client = sdkClient(pb);
 		const base = schemaFromPocketBase(await client.list());
