@@ -61,7 +61,7 @@
 		"magic-string": "^1.2.3",
 		"package-manager-detector": "^1.8.0",
 		"picocolors": "^1.1.1",
-		"pocketbase": "^0.30.0",
+		"pocketbase": "^0.29.0",
 		"pocketbase-server": "^0.44.0",
 		"stripe": "^23.0.1",
 		"sv": "~1.12.1",
